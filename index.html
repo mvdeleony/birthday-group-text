@@ -50,6 +50,7 @@ button.secondary{background:#eee;color:#333}
 <input id="reminder" type="time" value="09:00">
 <p class="small">This saves your preferred time. We'll set up dependable iPhone Calendar reminders in a later step.</p>
 <button class="secondary" onclick="saveReminder()">Save reminder time</button>
+<button onclick="exportBirthdays()">Export Birthday Calendar</button>
 </div>
 </main>
 
@@ -138,7 +139,78 @@ document.getElementById("message").addEventListener("input",e=>{
 });
 document.getElementById("reminder").value=
  localStorage.getItem("birthdayReminder")||"09:00";
+function exportBirthdays(){
+ if(!people.length){
+  alert("Please add birthdays first.");
+  return;
+ }
 
+ const reminder = document.getElementById("reminder").value || "09:00";
+ const parts = reminder.split(":");
+ const hour = parts[0];
+ const minute = parts[1];
+ const year = new Date().getFullYear();
+
+ function escapeICS(value){
+  return String(value)
+   .replace(/\\/g,"\\\\")
+   .replace(/;/g,"\\;")
+   .replace(/,/g,"\\,")
+   .replace(/\n/g,"\\n");
+ }
+
+ const stamp = new Date().toISOString()
+  .replace(/[-:]/g,"")
+  .replace(/\.\d{3}/,"");
+
+ let calendar =
+  "BEGIN:VCALENDAR\r\n" +
+  "VERSION:2.0\r\n" +
+  "PRODID:-//Birthday Group Text//EN\r\n" +
+  "CALSCALE:GREGORIAN\r\n";
+
+ people.forEach((person,index)=>{
+  const date = person.birthday.split("-");
+  const month = date[1];
+  const day = date[2];
+
+  const start = year + month + day + "T" +
+   hour + minute + "00";
+
+  calendar +=
+   "BEGIN:VEVENT\r\n" +
+   "UID:birthday-" + index + "-" + month + day + "@birthdayapp\r\n" +
+   "DTSTAMP:" + stamp + "\r\n" +
+   "DTSTART:" + start + "\r\n" +
+   "DURATION:PT15M\r\n" +
+   "RRULE:FREQ=YEARLY\r\n" +
+   "SUMMARY:" + escapeICS(person.name) + "'s Birthday\r\n" +
+   "BEGIN:VALARM\r\n" +
+   "ACTION:DISPLAY\r\n" +
+   "TRIGGER:PT0M\r\n" +
+   "DESCRIPTION:Birthday reminder for " +
+   escapeICS(person.name) + "\r\n" +
+   "END:VALARM\r\n" +
+   "END:VEVENT\r\n";
+ });
+
+ calendar += "END:VCALENDAR";
+
+ const blob = new Blob([calendar], {
+  type:"text/calendar;charset=utf-8"
+ });
+
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+
+ link.href = url;
+ link.download = "My-Birthday-Calendar.ics";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
 render();
 </script>
 </body>
