@@ -100,15 +100,27 @@ function sendGroup(){
   return;
  }
 
- const numbers=people
-  .map(p=>p.phone.replace(/[^\d+]/g,""))
+ const today = new Date();
+ const birthdayPerson = people.find(p => {
+  const parts = p.birthday.split("-");
+  return Number(parts[1]) === today.getMonth()+1 &&
+         Number(parts[2]) === today.getDate();
+ });
+
+ if(!birthdayPerson){
+  alert("No birthday found for today.");
+  return;
+ }
+
+ const numbers = people
+  .map(p => p.phone.replace(/[^\d+]/g,""))
   .filter(Boolean)
   .join(",");
 
- const body=document.getElementById("message").value
-  .replaceAll("{name}", birthdayPerson.name);
+ const body = "Happy Birthday, " + birthdayPerson.name +
+  "! 🎂🎉 Hope you have a wonderful day!";
 
- window.location.href=
+ window.location.href =
   "sms:/open?addresses="+encodeURIComponent(numbers)+
   "&body="+encodeURIComponent(body);
 }
