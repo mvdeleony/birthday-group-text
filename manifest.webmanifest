@@ -1,0 +1,9 @@
+{
+  "name": "Birthday Group Text",
+  "short_name": "Birthdays",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ff",
+  "theme_color": "#7c3aed",
+  "description": "Keep birthday contacts and prepare group birthday texts."
+}
