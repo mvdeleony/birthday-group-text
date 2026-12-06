@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7c3aed">
+<title>Birthday Group Text</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f3ff;color:#241b35;margin:0;padding:20px}
+main{max-width:600px;margin:auto}
+h1{color:#6d28d9}
+.card{background:white;padding:18px;border-radius:16px;margin:16px 0;box-shadow:0 2px 8px #0001}
+input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:16px}
+button{background:#7c3aed;color:white;border:0;font-weight:bold}
+button.secondary{background:#eee;color:#333}
+.person{padding:12px;border-bottom:1px solid #eee}
+.small{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+<main>
+<h1>🎂 Birthday Group Text</h1>
+<p>Keep birthdays together and prepare a group birthday message.</p>
+
+<div class="card">
+<h2>Add a person</h2>
+<input id="name" placeholder="Name">
+<input id="phone" type="tel" placeholder="Phone number">
+<label>Birthday</label>
+<input id="birthday" type="date">
+<button onclick="addPerson()">Add birthday</button>
+</div>
+
+<div class="card">
+<h2>🎉 Your birthday group</h2>
+<div id="people">No birthdays added yet.</div>
+</div>
+
+<div class="card">
+<h2>💌 Group message</h2>
+<textarea id="message" rows="4">Happy Birthday, {name}! 🎂🎉 Hope you have a wonderful day!</textarea>
+<p class="small">Use {name} to insert each person's name in the message.</p>
+<button onclick="sendGroup()">Prepare group text</button>
+<p class="small">Your iPhone will open Messages. Review the recipients and message, then tap Send yourself.</p>
+</div>
+
+<div class="card">
+<h2>⏰ Reminder preference</h2>
+<label>Preferred reminder time</label>
+<input id="reminder" type="time" value="09:00">
+<p class="small">This saves your preferred time. We'll set up dependable iPhone Calendar reminders in a later step.</p>
+<button class="secondary" onclick="saveReminder()">Save reminder time</button>
+</div>
+</main>
+
+<script>
+let people=JSON.parse(localStorage.getItem("birthdayPeople")||"[]");
+
+function save(){
+ localStorage.setItem("birthdayPeople",JSON.stringify(people));
+ render();
+}
+
+function addPerson(){
+ const name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const birthday=document.getElementById("birthday").value;
+ if(!name||!phone||!birthday){alert("Please enter a name, phone number, and birthday.");return;}
+ people.push({name,phone,birthday});
+ save();
+ document.getElementById("name").value="";
+ document.getElementById("phone").value="";
+ document.getElementById("birthday").value="";
+}
+
+function render(){
+ const area=document.getElementById("people");
+ if(!people.length){area.textContent="No birthdays added yet.";return;}
+ area.innerHTML="";
+ people.forEach((p,i)=>{
+  const div=document.createElement("div");
+  div.className="person";
+  const title=document.createElement("strong");
+  title.textContent=p.name;
+  const details=document.createElement("div");
+  details.className="small";
+  details.textContent=p.birthday+" · "+p.phone;
+  const del=document.createElement("button");
+  del.className="secondary";
+  del.textContent="Remove";
+  del.onclick=()=>{people.splice(i,1);save();};
+  div.append(title,details,del);
+  area.appendChild(div);
+ });
+}
+
+function sendGroup(){
+ if(!people.length){alert("Add people to your birthday group first.");return;}
+ const numbers=people.map(p=>p.phone).join(",");
+ const template=document.getElementById("message").value;
+ const names=people.map(p=>p.name).join(", ");
+ const body=template.replaceAll("{name}",names);
+ window.location.href="sms:"+numbers+"?&body="+encodeURIComponent(body);
+}
+
+function saveReminder(){
+ localStorage.setItem("birthdayReminder",document.getElementById("reminder").value);
+ alert("Your preferred reminder time has been saved.");
+}
+
+document.getElementById("message").value=
+ localStorage.getItem("birthdayMessage")||
+ document.getElementById("message").value;
+document.getElementById("message").addEventListener("input",e=>{
+ localStorage.setItem("birthdayMessage",e.target.value);
+});
+document.getElementById("reminder").value=
+ localStorage.getItem("birthdayReminder")||"09:00";
+
+render();
+</script>
+</body>
+</html>
