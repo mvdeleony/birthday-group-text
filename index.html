@@ -106,7 +106,7 @@ function sendGroup(){
   .join(",");
 
  const body=document.getElementById("message").value
-  .replaceAll("{name}","everyone");
+  .replaceAll("{name}", birthdayPerson.name);
 
  window.location.href=
   "sms:/open?addresses="+encodeURIComponent(numbers)+
