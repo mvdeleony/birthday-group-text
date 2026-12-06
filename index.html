@@ -95,12 +95,22 @@ function render(){
 }
 
 function sendGroup(){
- if(!people.length){alert("Add people to your birthday group first.");return;}
- const numbers=people.map(p=>p.phone).join(",");
- const template=document.getElementById("message").value;
- const names=people.map(p=>p.name).join(", ");
- const body=template.replaceAll("{name}",names);
- window.location.href="sms:"+numbers+"?&body="+encodeURIComponent(body);
+ if(!people.length){
+  alert("Add people to your birthday group first.");
+  return;
+ }
+
+ const numbers=people
+  .map(p=>p.phone.replace(/[^\d+]/g,""))
+  .filter(Boolean)
+  .join(",");
+
+ const body=document.getElementById("message").value
+  .replaceAll("{name}","everyone");
+
+ window.location.href=
+  "sms:/open?addresses="+encodeURIComponent(numbers)+
+  "&body="+encodeURIComponent(body);
 }
 
 function saveReminder(){
